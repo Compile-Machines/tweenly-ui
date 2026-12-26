@@ -145,7 +145,7 @@ const Code = ({ children, label }: { children: string; label: string }) => {
 };
 
 const Tabs = <T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (value: T) => void }) => (
-  <div role="group" aria-label={label} className="flex border border-line-strong">
+  <div role="group" aria-label={label} className="flex w-fit border border-line-strong">
     {options.map(([key, text]) => (
       <button
         key={key}
