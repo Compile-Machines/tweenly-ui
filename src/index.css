@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+
+  /* Sharp, printed-matter corners everywhere */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+
+  --color-canvas: #05060a;
+  --color-panel: rgb(10 11 16 / 0.8);
+  --color-panel-2: rgb(19 21 28 / 0.9);
+  --color-line: #1b1e26;
+  --color-line-strong: #2c303b;
+  --color-ink: #ece9e2;
+  --color-ink-dim: #a09d96;
+  --color-ink-faint: #67645f;
+
+  --color-flow: #8fa0cc;
+  --color-flow-strong: #7486b8;
+  --color-pulse: #66739c;
+  --color-ok: #7dff9b;
+  --color-warn: #ffd166;
+  --color-bad: #ff6b6b;
+}
+
+/* Light theme: same tokens, different values. Chosen in Settings (or follows the device). */
+:root[data-theme="light"] {
+  --color-canvas: #f6f6f3;
+  --color-panel: rgb(255 255 255 / 0.92);
+  --color-panel-2: rgb(236 236 232 / 0.95);
+  --color-line: #e1e1dc;
+  --color-line-strong: #c9c9c3;
+  --color-ink: #1b1c1f;
+  --color-ink-dim: #55575d;
+  --color-ink-faint: #8a8c92;
+
+  --color-flow: #2f3b63;
+  --color-flow-strong: #232d4d;
+  --color-pulse: #55618a;
+  --color-ok: #15803d;
+  --color-warn: #a16207;
+  --color-bad: #dc2626;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+#root { position: relative; z-index: 1; }
+
+.progress-active { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe {
+  50% { opacity: 0.6; }
+}
+
+input[type="range"].factor-slider {
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-flow) 0%,
+    var(--color-flow) var(--fill, 0%),
+    var(--color-line) var(--fill, 0%)
+  );
+}
+
+input[type="range"].factor-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  border: 0;
+  cursor: pointer;
+}
+
+input[type="range"].factor-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  border: 0;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-active { animation: none; }
+}
