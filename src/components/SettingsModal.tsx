@@ -6,9 +6,10 @@ import { useUsage } from "../lib/usage";
 import { useSettings } from "../lib/settings";
 import type { ThemeChoice } from "../lib/settings";
 import { cn } from "../lib/utils";
+import ApiKeys from "./ApiKeys";
 import Modal from "./Modal";
 
-export type SettingsTab = "general" | "account" | "about";
+export type SettingsTab = "general" | "account" | "api" | "about";
 
 interface SettingsModalProps {
   tab: SettingsTab;
@@ -22,6 +23,7 @@ interface SettingsModalProps {
 const TABS: Array<{ key: SettingsTab; label: string }> = [
   { key: "general", label: "General" },
   { key: "account", label: "Account" },
+  { key: "api", label: "API" },
   { key: "about", label: "About" },
 ];
 
@@ -263,6 +265,7 @@ const SettingsModal = ({ tab, onTabChange, onClose, onLogin, onRegister, onPlans
     </div>
     {tab === "general" && <General />}
     {tab === "account" && <Account onLogin={onLogin} onRegister={onRegister} onPlans={onPlans} />}
+    {tab === "api" && <ApiKeys onLogin={onLogin} onPlans={onPlans} />}
     {tab === "about" && <About />}
   </Modal>
 );

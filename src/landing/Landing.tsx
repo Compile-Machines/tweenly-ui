@@ -45,6 +45,12 @@ const Landing = () => (
             Pick a clip and a smoothness factor in the app. We do the rest, chunk by chunk.
           </p>
           <OpenApp label="Open the app" />
+          <p className="mt-6 text-sm text-ink-dim">
+            Building something?{" "}
+            <a href="/developers" className="text-ink underline underline-offset-4">
+              Use it from your own code
+            </a>
+          </p>
         </Reveal>
       </section>
 

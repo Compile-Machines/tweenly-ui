@@ -87,7 +87,7 @@ const PlansModal = ({ reason, onClose, onRegister, onUpgrade }: PlansModalProps)
                   </p>
                 </div>
                 <ul className="flex-1 space-y-2 text-sm">
-                  {features(usage.plans[plan]).map((line) => (
+                  {[...features(usage.plans[plan]), ...(plan === "pro" && usage.api.on ? [`API for your own programs, ${formatSeconds(usage.api.dailySeconds)} a day`] : [])].map((line) => (
                     <li key={line} className="flex gap-2">
                       <Check className="mt-0.5 size-3.5 shrink-0 text-ink-faint" strokeWidth={2} aria-hidden />
                       <span>{line}</span>

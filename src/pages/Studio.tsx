@@ -38,7 +38,9 @@ const Studio = () => {
   const { user, owner, logout } = useAuth();
   const { settings, resolvedTheme } = useSettings();
   const { refresh: refreshUsage } = useUsage();
-  const [settingsTab, setSettingsTab] = useState<SettingsTab | null>(null);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab | null>(() =>
+    new URLSearchParams(window.location.search).get("settings") === "api" ? "api" : null, // the link on /developers
+  );
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   /** Null = closed. reason = the limit that was just hit, shown at the top of the dialog. */
   const [plans, setPlans] = useState<{ reason: string | null } | null>(null);

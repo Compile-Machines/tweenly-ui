@@ -26,6 +26,8 @@ export interface Usage {
   signupsOn: boolean;
   plansOff: PlanName[];
   proPriceLabel: string;
+  /** The developer API: part of Pro, with a lower limit inside the daily one. */
+  api: { on: boolean; dailySeconds: number; usedSeconds: number; remainingSeconds: number };
 }
 
 export const PLAN_LABEL: Record<PlanName, string> = { guest: "Guest", free: "Free", pro: "Pro" };

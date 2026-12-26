@@ -93,6 +93,30 @@ const MessageForm = ({ message, busy, onSave }: { message: string | null; busy: 
   );
 };
 
+const ApiLimitForm = ({ seconds, busy, onSave }: { seconds: number; busy: boolean; onSave: (seconds: number) => void }) => {
+  const [text, setText] = useState(String(seconds));
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave(Number(text));
+      }}
+    >
+      <label className="block text-sm">
+        <span className="mb-1.5 flex justify-between gap-3 text-ink-dim">
+          Seconds of API video a day, per account
+          {Number(text) >= 60 && <span className="tabular-nums">{formatSeconds(Number(text))}</span>}
+        </span>
+        <input className={field} type="number" required min={0} max={86_400} step={1} value={text} onChange={(event) => setText(event.target.value)} />
+      </label>
+      <button type="submit" className={secondary} disabled={busy || text === String(seconds)}>
+        Save API limit
+      </button>
+    </form>
+  );
+};
+
 /** Turn things on and off and change the limits. Everything works for the next video, without a restart. */
 const Controls = () => {
   const { data, error, loading, reload } = useAdminData<ControlsData>("/controls");
@@ -101,8 +125,8 @@ const Controls = () => {
 
   const saveSwitches = (change: Partial<Switches>) => {
     if (!data) return;
-    const { videosOn, signupsOn, paymentsOn, message } = data;
-    void run(() => adminApi.put("/controls", { videosOn, signupsOn, paymentsOn, message, ...change }));
+    const { videosOn, signupsOn, paymentsOn, message, apiOn, apiDailySeconds } = data;
+    void run(() => adminApi.put("/controls", { videosOn, signupsOn, paymentsOn, message, apiOn, apiDailySeconds, ...change }));
   };
   const toggleVideos = (videosOn: boolean) => {
     if (!videosOn && !window.confirm("Turn off new videos for everyone, also people who paid for Pro? Videos already running continue.")) return;
@@ -124,6 +148,12 @@ const Controls = () => {
                 <Switch label="Pro payments" note="When off, the QR code is hidden. You can still approve payments already sent" on={data.paymentsOn} disabled={busy} onChange={(paymentsOn) => saveSwitches({ paymentsOn })} />
               </div>
               <MessageForm key={data.message ?? ""} message={data.message} busy={busy} onSave={(message) => saveSwitches({ message })} />
+            </div>
+          </Panel>
+          <Panel title="Developer API" note="For Pro accounts. What they send counts for their daily limit too.">
+            <div className="grid gap-x-10 gap-y-5 lg:grid-cols-2">
+              <Switch label="API" note="When off, keys keep existing but can't send new videos" on={data.apiOn} disabled={busy} onChange={(apiOn) => saveSwitches({ apiOn })} />
+              <ApiLimitForm key={data.apiDailySeconds} seconds={data.apiDailySeconds} busy={busy} onSave={(apiDailySeconds) => saveSwitches({ apiDailySeconds })} />
             </div>
           </Panel>
           <div className="grid gap-6 xl:grid-cols-3">

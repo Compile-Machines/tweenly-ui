@@ -50,6 +50,8 @@ export interface AdminVideo {
   durationMs: number | null;
   errorMessage: string | null;
   createdAt: string;
+  /** Sent through the developer API, not the website. */
+  viaApi: boolean;
 }
 
 export interface PlanRule {
@@ -63,6 +65,9 @@ export interface Switches {
   paymentsOn: boolean;
   /** What people read when something is off. Null = the standard text. */
   message: string | null;
+  apiOn: boolean;
+  /** Seconds of video a day each Pro account can send through the API. */
+  apiDailySeconds: number;
 }
 
 export interface Controls extends Switches {
