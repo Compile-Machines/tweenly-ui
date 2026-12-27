@@ -1,6 +1,7 @@
-import { Activity, Film, Infinity as InfinityIcon, LayoutGrid, LogOut, Settings as SettingsIcon, SlidersHorizontal, Users as UsersIcon, Wallet } from "lucide-react";
+import { Activity, Film, LayoutGrid, LogOut, Settings as SettingsIcon, SlidersHorizontal, Users as UsersIcon, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
+import Logo from "../components/Logo";
 import { cn } from "../lib/utils";
 import { ADMIN_EXPIRED, getAdminToken, setAdminToken } from "./adminApi";
 import AdminLogin from "./AdminLogin";
@@ -39,7 +40,7 @@ const Shell = ({ onLogout }: { onLogout: () => void }) => {
       <aside className="border-b border-line lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between px-4 py-4 lg:px-5">
           <p className="flex items-center gap-2 font-semibold tracking-tight">
-            <InfinityIcon className="size-5" strokeWidth={1.75} />
+            <Logo className="h-5 w-auto shrink-0" />
             Tweenly <span className="font-normal text-ink-dim">Admin</span>
           </p>
           <button className="p-1.5 text-ink-dim hover:text-ink lg:hidden" onClick={onLogout} aria-label="Log out">

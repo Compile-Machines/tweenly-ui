@@ -1,6 +1,7 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import Logo from "../components/Logo";
 import { API_BASE_URL } from "../lib/env.config";
 import { cn } from "../lib/utils";
 
@@ -196,7 +197,8 @@ const Developers = () => {
     <div className="h-full overflow-y-auto bg-canvas">
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-4">
-          <a href="/docs" className="font-semibold tracking-tight">
+          <a href="/docs" className="flex items-center gap-2 font-semibold tracking-tight">
+            <Logo className="h-5 w-auto shrink-0" />
             Tweenly
           </a>
           <nav className="flex gap-5 text-sm text-ink-dim">

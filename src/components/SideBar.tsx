@@ -1,8 +1,9 @@
-import { ChevronLeft, Infinity as InfinityIcon, Plus, Trash2, X } from "lucide-react";
+import { ChevronLeft, Plus, Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Job } from "../interface/Job";
 import { isActive } from "../interface/Job";
 import { cn, timeAgo } from "../lib/utils";
+import Logo from "./Logo";
 
 interface SideBarProps {
   jobs: Job[];
@@ -41,7 +42,7 @@ const SideBar = ({ jobs, loaded, activeJobId, onNewVideo, onOpenJob, onDeleteJob
     >
       <div className="flex items-center justify-between px-4 pt-4">
         <div className="flex items-center gap-2">
-          <InfinityIcon className="size-5" strokeWidth={1.75} />
+          <Logo className="h-5 w-auto shrink-0" />
           <span className="font-semibold tracking-tight">Tweenly</span>
           {!live && <span className="size-2 rounded-full bg-warn" title="Reconnecting…" />}
         </div>

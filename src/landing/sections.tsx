@@ -1,5 +1,6 @@
 import { ArrowDown } from "lucide-react";
 import { useRef, useState } from "react";
+import Logo from "../components/Logo";
 import { useScrollVar } from "./useScrollVar";
 import GithubIcon from "./GithubIcon";
 import Reveal from "./Reveal";
@@ -16,7 +17,7 @@ export const Marquee = ({ reverse }: { reverse?: boolean }) => (
         <div key={k} className="flex shrink-0 items-center gap-10 pr-10" aria-hidden={k === 1}>
           {WORDS.map((w) => (
             <span key={w + k} className="font-display text-2xl uppercase tracking-tight text-ink sm:text-4xl">
-              {w} <span className="text-ink-faint">✦</span>
+              {w} <Logo className="ml-2 inline-block h-[0.6em] w-auto align-baseline text-ink-faint" />
             </span>
           ))}
         </div>
@@ -32,6 +33,7 @@ export const Hero = () => {
   return (
     <section ref={ref} className="relative flex min-h-[88vh] flex-col justify-center overflow-hidden px-5 pb-6 pt-8 sm:px-10">
       <div className="hero-copy relative z-10 max-w-4xl">
+        <Logo className="mb-6 h-12 w-auto text-ink sm:h-16" />
         <p className="mb-5 font-mono text-[11px] uppercase tracking-widest text-ink-dim">
           Video frame interpolation · 2× to 8×
         </p>

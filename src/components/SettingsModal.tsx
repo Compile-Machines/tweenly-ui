@@ -7,6 +7,7 @@ import { useSettings } from "../lib/settings";
 import type { ThemeChoice } from "../lib/settings";
 import { cn } from "../lib/utils";
 import ApiKeys from "./ApiKeys";
+import Logo from "./Logo";
 import Modal from "./Modal";
 
 export type SettingsTab = "general" | "account" | "api" | "about";
@@ -218,7 +219,10 @@ const STACK: Array<[string, string]> = [
 const About = () => (
   <div className="space-y-6 p-5">
     <div>
-      <p className="text-lg font-semibold">Tweenly</p>
+      <p className="flex items-center gap-2.5 text-lg font-semibold">
+        <Logo className="h-5 w-auto shrink-0" />
+        Tweenly
+      </p>
       <p className="mt-1 text-sm text-ink-dim">
         Turns any video into smooth, high-frame-rate motion. It creates the in-between frames with a hand-written
         optical-flow engine, so nothing is a black box.
