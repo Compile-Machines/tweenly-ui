@@ -211,7 +211,7 @@ const STACK: Array<[string, string]> = [
   ["Interface", "React, TypeScript, Vite, Tailwind"],
   ["API gateway", "Express (TypeScript)"],
   ["Services", "Spring Boot: jobs, accounts, media"],
-  ["Engine", "Python and NumPy optical flow, no pretrained models"],
+  ["Engine", "Hand-written motion engine in Python, no pretrained models"],
   ["Plumbing", "PostgreSQL, FFmpeg, server-sent events"],
 ];
 

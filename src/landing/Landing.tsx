@@ -1,7 +1,7 @@
 import "./landing.css";
 import { lazy, Suspense } from "react";
 import { ArrowRight } from "lucide-react";
-import { FramesDemo, Hero, Marquee, Steps } from "./sections";
+import { Engine, FramesDemo, Hero, Marquee, Steps } from "./sections";
 import Reveal from "./Reveal";
 
 // three.js lives in the StatueStage chunk, loaded after first paint
@@ -33,6 +33,7 @@ const Landing = () => (
     <main className="relative z-10 readable">
       <Hero />
       <Marquee />
+      <Engine />
 
       <section id="upload" className="mx-auto max-w-6xl px-4 pb-24 pt-20 sm:px-6">
         <Reveal as="h2" className="mb-6 font-display text-6xl uppercase leading-none sm:text-8xl">

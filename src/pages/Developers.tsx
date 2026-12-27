@@ -10,10 +10,11 @@ const LOCAL = "http://localhost:8000";
 type Where = "cloud" | "local";
 type Language = "curl" | "javascript" | "python";
 
-const RUN_LOCAL = `git clone ${ENGINE_REPO}.git
-cd tweenly-engine
-docker build -t tweenly-engine .
-docker run -p 127.0.0.1:8000:8000 -v tweenly-videos:/data tweenly-engine`;
+const INSTALL = `pip install ${ENGINE_REPO}/archive/refs/heads/main.zip`;
+const COMMAND = "tweenly input.mp4 output.mp4 --factor 4";
+const PYTHON = `import tweenly
+
+tweenly.interpolate("input.mp4", "output.mp4", factor=4)`;
 
 /** The same program for both. The local engine needs no key, so those lines are left out. */
 const SAMPLES: Record<Language, (base: string, cloud: boolean) => string> = {
@@ -183,7 +184,7 @@ const Rows = ({ rows }: { rows: { term: string; extra?: string; text: string }[]
 
 /** /developers: how to use Tweenly from a program, in the cloud or on your own computer. */
 const Developers = () => {
-  const [where, setWhere] = useState<Where>("cloud");
+  const [where, setWhere] = useState<Where>("local");
   const [language, setLanguage] = useState<Language>("curl");
   const cloud = where === "cloud";
   const base = cloud ? API_BASE_URL || window.location.origin : LOCAL;
@@ -213,13 +214,13 @@ const Developers = () => {
         <div className="max-w-2xl">
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Smoother video from your own code</h1>
           <p className="mt-4 text-base leading-relaxed text-ink-dim">
-            Send a video, get it back with more frames. Use our servers with an API key, or run the open-source engine on
-            your own computer for free. Both take the same requests, so you only change the address.
+            Tweenly is an open-source motion engine. It runs completely on your own computer: no account, no key, no
+            limits, no GPU. If you would rather not run it yourself, our servers run the same engine behind the same API.
           </p>
         </div>
 
         <div className="space-y-4">
-          <Tabs label="Where it runs" value={where} onChange={setWhere} options={[["cloud", "Tweenly cloud"], ["local", "Your own computer"]]} />
+          <Tabs label="Where it runs" value={where} onChange={setWhere} options={[["local", "Your own computer"], ["cloud", "Tweenly cloud"]]} />
           {cloud ? (
             <div className="space-y-3 text-sm text-ink-dim">
               <p>
@@ -229,14 +230,25 @@ const Developers = () => {
               <p>Videos and results are removed after 24 hours. Download what you want to keep.</p>
             </div>
           ) : (
-            <div className="space-y-3">
-              <p className="text-sm text-ink-dim">No account, no key and no limits. You need Git and Docker. Processing uses your processor, one video at a time.</p>
-              <Code label="the install commands">{RUN_LOCAL}</Code>
+            <div className="space-y-3 text-sm text-ink-dim">
+              <p>
+                You need Python 3.11 or newer and <a href="https://ffmpeg.org/download.html" className="text-ink underline underline-offset-2">FFmpeg</a>. Then install the engine:
+              </p>
+              <Code label="the install command">{INSTALL}</Code>
+              <p className="pt-3">Make a video from the terminal:</p>
+              <Code label="the command">{COMMAND}</Code>
+              <p className="pt-3">Or from Python:</p>
+              <Code label="the Python example">{PYTHON}</Code>
+              <p className="pt-3">Or start the local API, for any language. It answers the requests below.</p>
+              <Code label="the server command">tweenly serve</Code>
+              <p>
+                Docker works too: see the <a href={ENGINE_REPO} className="text-ink underline underline-offset-2">engine&apos;s repository</a>.
+              </p>
             </div>
           )}
         </div>
 
-        <Section title="Your first video">
+        <Section title="Your first request">
           <Tabs label="Language" value={language} onChange={setLanguage} options={[["curl", "curl"], ["javascript", "JavaScript"], ["python", "Python"]]} />
           <Code label="the example">{SAMPLES[language](base, cloud)}</Code>
         </Section>
@@ -252,7 +264,7 @@ const Developers = () => {
 
         <Section title="What you get back">
           <p className="text-sm text-ink-dim">
-            The status goes from queued to processing, then completed, failed or cancelled. Asking every few seconds is enough: you can send 120 requests a minute.
+            The status goes from queued to processing, then completed, failed or cancelled. Asking every few seconds is enough. The cloud takes up to 120 requests a minute.
           </p>
           <Code label="the answer">{ANSWER}</Code>
         </Section>

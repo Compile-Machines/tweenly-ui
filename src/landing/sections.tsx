@@ -4,10 +4,10 @@ import { useScrollVar } from "./useScrollVar";
 import GithubIcon from "./GithubIcon";
 import Reveal from "./Reveal";
 
-/** Tweenly's source repository. */
-const REPO_URL = "https://github.com/Compile-Machines/tweenly-aiws";
+/** The engine works on its own, without this website. */
+const ENGINE_REPO = "https://github.com/Compile-Machines/tweenly-engine";
 
-const WORDS = ["IN-BETWEEN FRAMES", "OPTICAL FLOW", "24 → 240 FPS", "HAND-WRITTEN NUMPY", "NO PRETRAINED MODELS", "SMOOTH MOTION"];
+const WORDS = ["IN-BETWEEN FRAMES", "OPTICAL FLOW", "24 → 240 FPS", "HAND-WRITTEN MOTION ENGINE", "NO GPU NEEDED", "NO PRETRAINED MODELS", "SMOOTH MOTION"];
 
 export const Marquee = ({ reverse }: { reverse?: boolean }) => (
   <div className="relative z-10 overflow-hidden border-y border-line-strong bg-canvas/70 py-4">
@@ -50,30 +50,143 @@ export const Hero = () => {
           </p>
         </div>
         <p className="mt-8 max-w-md text-base leading-relaxed text-ink-dim">
-          Upload a video and get it back smoother. New in-between frames, computed by a hand-written optical-flow
-          engine. No pretrained models.
+          A hand-written motion engine that gives any video more frames. No pretrained models, no GPU needed. Run it on
+          your own computer for free, or let us run it for you.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <a
             href="#upload"
             className="inline-flex items-center gap-3 bg-ink px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-widest text-canvas transition-transform hover:translate-x-1"
           >
-            Upload a video <ArrowDown className="size-4" />
+            Try it online <ArrowDown className="size-4" />
           </a>
           <a
-            href={REPO_URL}
+            href={ENGINE_REPO}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-3 border border-ink px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-widest text-ink transition-transform hover:translate-x-1"
           >
             <GithubIcon className="size-4" />
-            View the code
+            Get the engine
           </a>
         </div>
       </div>
     </section>
   );
 };
+
+/** Average PSNR in dB over 14 clips, from benchmark/README.md in the engine's repository. */
+const SCORES: [string, number, string][] = [
+  ["RIFE 4.6", 32.37, "trained model"],
+  ["Tweenly", 32.29, "hand-written"],
+  ["FFmpeg", 31.41, "minterpolate"],
+  ["Cross-fade", 25.64, "mixes two frames"],
+];
+const SCORE_FROM = 20; // the bars start here, and the text says so
+
+/** The engine itself: what it does, how good it is, and the two ways to use it. */
+export const Engine = () => (
+  <section id="engine" className="mx-auto max-w-6xl px-4 pb-24 pt-20 sm:px-6">
+    <Reveal as="h2" className="mb-6 font-display text-6xl uppercase leading-none sm:text-8xl">
+      The engine
+    </Reveal>
+    <Reveal as="p" className="max-w-xl text-base leading-relaxed text-ink-dim">
+      It follows how everything moves from one frame to the next, and draws what was in between. Every line of the math is
+      ours and open source.
+    </Reveal>
+
+    <Reveal className="mt-10">
+      <figure className="border border-line-strong bg-canvas">
+        <video
+          className="w-full"
+          width={960}
+          height={540}
+          src="/demo/engine.mp4"
+          poster="/demo/engine.jpg"
+          controls
+          autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label="The same clip of a running man twice: choppy at 12.5 frames per second, and smooth at 50"
+        />
+        <figcaption className="grid grid-cols-2 gap-4 px-4 py-3 text-sm text-ink-dim">
+          <span>Before: 12.5 fps</span>
+          <span>After: 50 fps, made by Tweenly</span>
+        </figcaption>
+      </figure>
+    </Reveal>
+
+    <div className="mt-10 grid gap-x-16 gap-y-10 border border-line-strong bg-canvas p-6 sm:p-8 lg:grid-cols-2">
+      <Reveal>
+        <h3 className="text-2xl font-semibold tracking-tight">Close to a trained model</h3>
+        <p className="mt-3 text-sm leading-relaxed text-ink-dim">
+          We hide real frames and let each program remake them. The score says how close they came, in decibel. Higher is
+          better, and the bars start at {SCORE_FROM}.
+        </p>
+        <a
+          href={`${ENGINE_REPO}/blob/main/benchmark/README.md`}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 inline-block text-sm text-ink underline underline-offset-4"
+        >
+          All results, and where we lose
+        </a>
+      </Reveal>
+      <Reveal>
+        <dl className="space-y-4">
+          {SCORES.map(([name, score, kind]) => (
+            <div key={name}>
+              <dt className="flex justify-between gap-4 text-sm">
+                <span className={name === "Tweenly" ? "font-semibold" : ""}>
+                  {name} <span className="font-normal text-ink-dim">{kind}</span>
+                </span>
+              </dt>
+              <dd className="mt-1.5 flex items-center gap-3">
+                <span className="h-3 flex-1 bg-panel-2" aria-hidden>
+                  <span
+                    className={`block h-full ${name === "Tweenly" ? "bg-ink" : "bg-ink-faint"}`}
+                    style={{ width: `${((score - SCORE_FROM) / (33 - SCORE_FROM)) * 100}%` }}
+                  />
+                </span>
+                <span className="font-mono text-sm tabular-nums">{score.toFixed(2)}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Reveal>
+    </div>
+
+    <div className="mt-10 grid gap-px border border-line-strong bg-line-strong md:grid-cols-2">
+      <div className="bg-canvas p-6 sm:p-8">
+        <h3 className="text-2xl font-semibold tracking-tight">Run it yourself</h3>
+        <p className="mt-1 text-sm text-ink">Free, no account, no limits</p>
+        <p className="mt-4 text-sm leading-relaxed text-ink-dim">
+          The whole engine on your own computer, as a command, in Python or as a local API. There is no interface: it is made
+          for people who are fine with a terminal.
+        </p>
+        <pre tabIndex={0} className="mt-5 overflow-x-auto border border-line bg-panel p-4 font-mono text-xs">
+          tweenly input.mp4 output.mp4 --factor 4
+        </pre>
+        <a href="/developers" className="mt-5 inline-block text-sm text-ink underline underline-offset-4">
+          How to install it
+        </a>
+      </div>
+      <div className="bg-canvas p-6 sm:p-8">
+        <h3 className="text-2xl font-semibold tracking-tight">Let us run it</h3>
+        <p className="mt-1 text-sm text-ink">Free every day, more with Pro</p>
+        <p className="mt-4 text-sm leading-relaxed text-ink-dim">
+          The same engine on our servers, with nothing to install. Upload in the browser, or send videos from your own
+          programs with the cloud API. Pro pays for more video time, not for a better engine.
+        </p>
+        <a href="/interpolate" className="mt-5 inline-block text-sm text-ink underline underline-offset-4">
+          Open the app
+        </a>
+      </div>
+    </div>
+  </section>
+);
 
 const GAPS = 9;
 
@@ -125,7 +238,7 @@ export const FramesDemo = () => {
 const STEPS = [
   ["01", "Upload", "Your clip is streamed in and probed for fps, size and audio."],
   ["02", "Chunk", "It is cut into short chunks so many workers can chew in parallel."],
-  ["03", "Flow", "Optical flow is estimated by hand-written NumPy, then new frames are warped into the gaps."],
+  ["03", "Flow", "The engine measures how everything moves, then new frames are warped into the gaps."],
   ["04", "Merge", "Chunks are stitched back without re-encoding, your audio returns."],
 ];
 
