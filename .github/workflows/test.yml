@@ -12,3 +12,26 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run build
+
+  release: # a new release for every push to main, once the test above passes
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    concurrency: { group: release, cancel-in-progress: false } # one at a time, so two never get the same number
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 } # all tags and commits
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          # The number after the last release: v1.0.4 becomes v1.0.5. For a bigger step, put [minor] or [major] in a commit message
+          if [ -n "$(git tag --points-at HEAD 'v*')" ]; then echo "::notice::This commit already has a release"; exit 0; fi
+          last=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
+          commits=$(git log --format=%B ${last:+"$last.."}HEAD)
+          IFS=. read -r major minor patch <<< "${last#v}"
+          if [ -z "$last" ]; then version=1.0.0
+          elif [[ $commits == *"[major]"* ]]; then version=$((major + 1)).0.0
+          elif [[ $commits == *"[minor]"* ]]; then version=$major.$((minor + 1)).0
+          else version=$major.$minor.$((patch + 1)); fi
+          git log --no-merges --format='- %s (%h)' ${last:+"$last.."}HEAD > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file "$RUNNER_TEMP/notes.md"
