@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import PowerGate from "./components/PowerGate";
 import { AuthProvider } from "./lib/auth";
 import { UsageProvider } from "./lib/usage";
 import Studio from "./pages/Studio";
@@ -21,11 +22,13 @@ const App = () => (
       <Route
         path="/interpolate"
         element={
-          <AuthProvider>
-            <UsageProvider>
-              <Studio />
-            </UsageProvider>
-          </AuthProvider>
+          <PowerGate>
+            <AuthProvider>
+              <UsageProvider>
+                <Studio />
+              </UsageProvider>
+            </AuthProvider>
+          </PowerGate>
         }
       />
       <Route

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Usage } from "../interface/Usage";
 import { useAuth } from "./auth";
 import { api } from "./axios";
+import { AWAKE } from "./power";
 
 interface UsageContextValue {
   /** Null until the first load (or when the server can't be reached). */
@@ -34,7 +35,12 @@ export const UsageProvider = ({ children }: { children: ReactNode }) => {
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") void refresh();
     }, REFRESH_MS);
-    return () => clearInterval(timer);
+    const onAwake = () => void refresh();
+    window.addEventListener(AWAKE, onAwake);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener(AWAKE, onAwake);
+    };
   }, [owner, refresh]);
 
   const value = useMemo<UsageContextValue>(

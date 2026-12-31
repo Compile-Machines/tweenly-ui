@@ -63,6 +63,23 @@ const Monitor = () => {
                 <dt className="text-ink-dim">People with the app open</dt>
                 <dd className="font-medium tabular-nums">{formatNumber(data.liveScreens)}</dd>
               </div>
+              {activity && (
+                <>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-ink-dim">Free videos, last 24 hours</dt>
+                    <dd className={cn("shrink-0 text-right font-medium tabular-nums", activity.freeUsedSeconds >= activity.freeLimitSeconds && "text-warn")}>
+                      {formatSeconds(activity.freeUsedSeconds)} of {formatSeconds(activity.freeLimitSeconds)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-ink-dim">Stored videos</dt>
+                    <dd className={cn("shrink-0 text-right font-medium tabular-nums", activity.storageLimitBytes > 0 && activity.storedBytes > activity.storageLimitBytes && "text-warn")}>
+                      {formatBytes(activity.storedBytes)}
+                      {activity.storageLimitBytes > 0 && ` of ${formatBytes(activity.storageLimitBytes)}`}
+                    </dd>
+                  </div>
+                </>
+              )}
             </dl>
           </Panel>
           {!activity && <ErrorNote>Accounts and video processing is not answering, so there is nothing more to show.</ErrorNote>}

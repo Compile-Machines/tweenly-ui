@@ -29,6 +29,8 @@ export interface Job {
     frameCount: number;
     sizeBytes: number | null;
     downloadUrl: string | null;
+    /** The oldest files are removed when the storage is almost full. */
+    removed: boolean;
   };
   chunks: { total: number; completed: number };
   timing: {

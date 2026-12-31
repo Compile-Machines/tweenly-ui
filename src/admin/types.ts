@@ -68,6 +68,10 @@ export interface Switches {
   apiOn: boolean;
   /** Seconds of video a day each Pro account can send through the API. */
   apiDailySeconds: number;
+  /** Seconds of video a day for all guests and free accounts together. */
+  freeDailySeconds: number;
+  /** Above this many GB the oldest video files are removed. 0 = never. */
+  storageLimitGb: number;
 }
 
 export interface Controls extends Switches {
@@ -94,6 +98,11 @@ export interface MonitorData {
     top: TopUser[];
     disk: { freeBytes: number; totalBytes: number } | null;
     log: { id: number; text: string; createdAt: string }[];
+    freeUsedSeconds: number;
+    freeLimitSeconds: number;
+    storedBytes: number;
+    /** 0 = no limit. */
+    storageLimitBytes: number;
   } | null;
 }
 

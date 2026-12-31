@@ -1,0 +1,2 @@
+# Cloudflare Pages: the same rules as vercel.json. /docs and the app's own addresses work by themselves there
+/ /docs 302

@@ -1,6 +1,7 @@
 import axios, { isAxiosError } from "axios";
 import { API_BASE_URL } from "./env.config";
 import { authHeaders, clearSession, getToken } from "./identity";
+import { UNREACHABLE } from "./power";
 
 /** The only HTTP client the app uses. It only ever talks to the BFF. */
 export const api = axios.create({ baseURL: API_BASE_URL, timeout: 20_000 });
@@ -16,6 +17,7 @@ api.interceptors.response.use(undefined, (err: unknown) => {
     clearSession();
     window.dispatchEvent(new Event("auth-expired"));
   }
+  if (isAxiosError(err) && !err.response) window.dispatchEvent(new Event(UNREACHABLE));
   return Promise.reject(err);
 });
 
