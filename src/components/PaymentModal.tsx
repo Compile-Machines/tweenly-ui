@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { METHOD_LABEL } from "../interface/ProRequest";
 import type { ProRequest } from "../interface/ProRequest";
-import { api, errorMessage } from "../lib/axios";
+import { BLOCKED_CODES } from "../interface/Usage";
+import { api, errorCode, errorMessage } from "../lib/axios";
+import { useUsage } from "../lib/usage";
 import { cn } from "../lib/utils";
 import Modal from "./Modal";
 
@@ -10,11 +12,14 @@ import Modal from "./Modal";
 interface Payment {
   priceLabel: string;
   methods: Array<{ id: ProRequest["method"]; label: string; qr: string }>;
+  /** The admin's own words while payments are off. */
+  message: string | null;
   latest: ProRequest | null;
 }
 
 /** Scan the QR, pay in GCash or Maya, send the reference number. The admin approves it by hand. */
 const PaymentModal = ({ onClose }: { onClose: () => void }) => {
+  const { refresh: refreshUsage } = useUsage();
   const [payment, setPayment] = useState<Payment | null>(null);
   const [methodId, setMethodId] = useState<ProRequest["method"] | null>(null);
   const [reference, setReference] = useState("");
@@ -41,6 +46,10 @@ const PaymentModal = ({ onClose }: { onClose: () => void }) => {
       setPayment({ ...payment, latest: data.request });
     } catch (err) {
       setError(errorMessage(err, "Could not send your payment"));
+      if (BLOCKED_CODES.includes(errorCode(err) ?? "")) {
+        setPayment({ ...payment, methods: [] }); // switched off while this was open: take the QR away
+        void refreshUsage();
+      }
     } finally {
       setBusy(false);
     }
@@ -63,9 +72,9 @@ const PaymentModal = ({ onClose }: { onClose: () => void }) => {
           </div>
         )}
 
-        {payment && !method && latest?.status !== "pending" && (
+        {payment && !method && !error && latest?.status !== "pending" && (
           <p className="text-sm text-ink-dim" role="status">
-            Pro payments are paused right now. If you already paid, keep your receipt and send the number later.
+            {payment.message ?? "Pro payments are paused right now."} If you already paid, keep your receipt and send the number later.
           </p>
         )}
 

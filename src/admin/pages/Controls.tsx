@@ -129,8 +129,12 @@ const Controls = () => {
     void run(() => adminApi.put("/controls", { videosOn, signupsOn, paymentsOn, message, apiOn, apiDailySeconds, ...change }));
   };
   const toggleVideos = (videosOn: boolean) => {
-    if (!videosOn && !window.confirm("Turn off new videos for everyone, also people who paid for Pro? Videos already running continue.")) return;
+    if (!videosOn && !window.confirm("Turn off uploads and new videos for everyone, also people who paid for Pro? Videos already running continue. Paid days keep counting down, and nobody can buy Pro until you turn it on again.")) return;
     saveSwitches({ videosOn });
+  };
+  const togglePayments = (paymentsOn: boolean) => {
+    if (!paymentsOn && !window.confirm("Turn off Pro payments? Nobody can buy or extend Pro until you turn it on again. People who already paid keep Pro until their days end.")) return;
+    saveSwitches({ paymentsOn });
   };
 
   return (
@@ -143,9 +147,9 @@ const Controls = () => {
           <Panel title="Services" note="Changes work right away. The site stays open, and running videos continue.">
             <div className="grid gap-x-10 gap-y-5 lg:grid-cols-2">
               <div className="space-y-5">
-                <Switch label="New videos" note="For everyone, on every plan" on={data.videosOn} disabled={busy} onChange={toggleVideos} />
+                <Switch label="Uploads and new videos" note="For everyone, on every plan. When off, Pro payments are paused too" on={data.videosOn} disabled={busy} onChange={toggleVideos} />
                 <Switch label="Sign-ups" note="New accounts. Logging in always works" on={data.signupsOn} disabled={busy} onChange={(signupsOn) => saveSwitches({ signupsOn })} />
-                <Switch label="Pro payments" note="When off, the QR code is hidden. You can still approve payments already sent" on={data.paymentsOn} disabled={busy} onChange={(paymentsOn) => saveSwitches({ paymentsOn })} />
+                <Switch label="Pro payments" note="When off, the QR code is hidden. Paid accounts keep Pro, and you can still approve payments already sent" on={data.paymentsOn} disabled={busy} onChange={togglePayments} />
               </div>
               <MessageForm key={data.message ?? ""} message={data.message} busy={busy} onSave={(message) => saveSwitches({ message })} />
             </div>

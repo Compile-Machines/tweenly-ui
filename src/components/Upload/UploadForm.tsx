@@ -40,7 +40,7 @@ const UploadForm = ({ onSubmit, onPlans }: UploadFormProps) => {
 
   // The plan's limits. The server checks them too; this only saves a pointless upload.
   const limits = usage?.limits;
-  /** Banned or switched off: the upload page says why, so the form is only disabled. */
+  /** Banned or switched off: the upload page says why, and the form is hidden. */
   const off = usage?.blocked != null;
   const effectiveFactor = Math.min(factor, limits?.maxFactor ?? factor);
   const clipSeconds = durationMs == null ? null : Math.ceil(durationMs / 1000);
@@ -76,6 +76,9 @@ const UploadForm = ({ onSubmit, onPlans }: UploadFormProps) => {
       setUploading(false);
     }
   };
+
+  // An upload that already started stays visible until it ends
+  if (off && !uploading) return null;
 
   return (
     <form onSubmit={submit} className="space-y-6 rounded-xl border border-line bg-panel p-5 sm:p-6">
