@@ -1,6 +1,7 @@
 import { EventStreamContentType, fetchEventSource } from "@microsoft/fetch-event-source";
 import { apiUrl } from "../../lib/axios";
 import { authHeaders } from "../../lib/identity";
+import { AWAKE, UNREACHABLE } from "../../lib/power";
 import type { JobChangeEvent } from "../../interface/Job";
 
 /**
@@ -72,6 +73,7 @@ export const connectJobStream = ({ onLive, onJobsChanged, onStateChange }: Handl
       onerror() {
         if (stopped) throw new Error("stopped"); // a thrown error ends fetchEventSource for good
         onStateChange("offline");
+        window.dispatchEvent(new Event(UNREACHABLE));
         const delay = BACKOFF_MS[Math.min(attempt, BACKOFF_MS.length - 1)];
         attempt += 1;
         return delay; // returning a number = retry after that many ms
@@ -79,10 +81,18 @@ export const connectJobStream = ({ onLive, onJobsChanged, onStateChange }: Handl
     }).catch(() => undefined);
   };
 
+  // Don't wait for the next try when the server was woken
+  const restart = () => {
+    controller.abort();
+    attempt = 0;
+    start();
+  };
+  window.addEventListener(AWAKE, restart);
   start();
 
   return () => {
     stopped = true;
+    window.removeEventListener(AWAKE, restart);
     clearTimeout(silenceTimer);
     controller.abort();
   };

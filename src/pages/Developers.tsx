@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Logo from "../components/Logo";
 import { API_BASE_URL } from "../lib/env.config";
+import { POWER_URL } from "../lib/power";
 import { cn } from "../lib/utils";
 
 const ENGINE_REPO = "https://github.com/Compile-Machines/tweenly-engine";
@@ -30,7 +31,7 @@ curl "${base}/v1/videos/ID"${auth}
 
 # 3. Download the result
 curl "${base}/v1/videos/ID/content"${auth} \\
-  -o output.mp4`;
+  -L -o output.mp4`;
   },
   javascript: (base, cloud) => `// Node.js 20 or newer
 import { openAsBlob } from "node:fs";
@@ -101,7 +102,7 @@ const ROUTES: [string, string, string][] = [
   ["POST", "/v1/videos", "Send a video, in a form field called file"],
   ["GET", "/v1/videos", "Your videos, newest first"],
   ["GET", "/v1/videos/{id}", "Status and progress of one video"],
-  ["GET", "/v1/videos/{id}/content", "Download the result"],
+  ["GET", "/v1/videos/{id}/content", "Download the result. Answers with a redirect to the file"],
   ["DELETE", "/v1/videos/{id}", "Stop it if it is running, and remove it"],
   ["GET", "/v1/usage", "What you have left today. Cloud only"],
 ];
@@ -230,6 +231,15 @@ const Developers = () => {
                 keep it on your server. Anyone who has it can use up your video time, so never put it in a web page or an app.
               </p>
               <p>Videos and results are removed after 24 hours. Download what you want to keep.</p>
+              {POWER_URL && (
+                <>
+                  <p>
+                    Our server sleeps when nobody uses it, and requests then get no answer. Wake it first, and ask again every few seconds until the state is ready. That takes one to two
+                    minutes. With limit, today&apos;s hours are used up, and opensAt says when it can start again.
+                  </p>
+                  <Code label="the wake command">{`curl -X POST ${POWER_URL}/wake`}</Code>
+                </>
+              )}
             </div>
           ) : (
             <div className="space-y-3 text-sm text-ink-dim">

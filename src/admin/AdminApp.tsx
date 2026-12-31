@@ -1,10 +1,12 @@
-import { Activity, Film, LayoutGrid, LogOut, Settings as SettingsIcon, SlidersHorizontal, Users as UsersIcon, Wallet } from "lucide-react";
+import { Activity, Film, LayoutGrid, LogOut, Settings as SettingsIcon, Server, SlidersHorizontal, Users as UsersIcon, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import Logo from "../components/Logo";
+import { POWER_URL } from "../lib/power";
 import { cn } from "../lib/utils";
 import { ADMIN_EXPIRED, getAdminToken, setAdminToken } from "./adminApi";
 import AdminLogin from "./AdminLogin";
+import ServerPanel from "./components/ServerPanel";
 import Controls from "./pages/Controls";
 import Dashboard from "./pages/Dashboard";
 import Monitor from "./pages/Monitor";
@@ -22,6 +24,7 @@ const NAV = [
   { page: "users", label: "Users", icon: UsersIcon },
   { page: "videos", label: "Videos", icon: Film },
   { page: "controls", label: "Controls", icon: SlidersHorizontal },
+  ...(POWER_URL ? [{ page: "server", label: "Server", icon: Server } as const] : []),
   { page: "settings", label: "Settings", icon: SettingsIcon },
 ] as const;
 
@@ -80,6 +83,11 @@ const Shell = ({ onLogout }: { onLogout: () => void }) => {
         {page === "videos" && <Videos />}
         {page === "monitor" && <Monitor />}
         {page === "controls" && <Controls />}
+        {page === "server" && (
+          <div className="max-w-xl">
+            <ServerPanel />
+          </div>
+        )}
         {page === "settings" && <Settings />}
       </main>
     </div>

@@ -14,6 +14,13 @@ const VIEWS = [
 /** Plays the result, next to the original or alone, straight from the BFF; Range requests make seeking work. */
 const OutputPlayer = ({ job }: { job: Job }) => {
   const [compare, setCompare] = useState(true);
+  if (job.output.removed) {
+    return (
+      <p className="rounded-2xl border border-line bg-panel p-5 text-sm text-ink-dim">
+        This video was removed to make room for newer ones. Upload the original again to make it once more.
+      </p>
+    );
+  }
   if (!job.output.downloadUrl) return null;
   const src = withAuthQuery(apiUrl(job.output.downloadUrl));
 

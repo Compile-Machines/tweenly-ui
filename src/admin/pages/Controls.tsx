@@ -93,8 +93,20 @@ const MessageForm = ({ message, busy, onSave }: { message: string | null; busy: 
   );
 };
 
-const ApiLimitForm = ({ seconds, busy, onSave }: { seconds: number; busy: boolean; onSave: (seconds: number) => void }) => {
-  const [text, setText] = useState(String(seconds));
+interface NumberFormProps {
+  label: string;
+  value: number;
+  max: number;
+  save: string;
+  /** Shows what a number of seconds is in minutes. */
+  seconds?: boolean;
+  note?: string;
+  busy: boolean;
+  onSave: (value: number) => void;
+}
+
+const NumberForm = ({ label, value, max, save, seconds, note, busy, onSave }: NumberFormProps) => {
+  const [text, setText] = useState(String(value));
   return (
     <form
       className="space-y-3"
@@ -105,13 +117,14 @@ const ApiLimitForm = ({ seconds, busy, onSave }: { seconds: number; busy: boolea
     >
       <label className="block text-sm">
         <span className="mb-1.5 flex justify-between gap-3 text-ink-dim">
-          Seconds of API video a day, per account
-          {Number(text) >= 60 && <span className="tabular-nums">{formatSeconds(Number(text))}</span>}
+          {label}
+          {seconds && Number(text) >= 60 && <span className="tabular-nums">{formatSeconds(Number(text))}</span>}
         </span>
-        <input className={field} type="number" required min={0} max={86_400} step={1} value={text} onChange={(event) => setText(event.target.value)} />
+        <input className={field} type="number" required min={0} max={max} step={1} value={text} onChange={(event) => setText(event.target.value)} />
       </label>
-      <button type="submit" className={secondary} disabled={busy || text === String(seconds)}>
-        Save API limit
+      {note && <p className="text-xs text-ink-dim">{note}</p>}
+      <button type="submit" className={secondary} disabled={busy || text === String(value)}>
+        {save}
       </button>
     </form>
   );
@@ -125,8 +138,8 @@ const Controls = () => {
 
   const saveSwitches = (change: Partial<Switches>) => {
     if (!data) return;
-    const { videosOn, signupsOn, paymentsOn, message, apiOn, apiDailySeconds } = data;
-    void run(() => adminApi.put("/controls", { videosOn, signupsOn, paymentsOn, message, apiOn, apiDailySeconds, ...change }));
+    const { videosOn, signupsOn, paymentsOn, message, apiOn, apiDailySeconds, freeDailySeconds, storageLimitGb } = data;
+    void run(() => adminApi.put("/controls", { videosOn, signupsOn, paymentsOn, message, apiOn, apiDailySeconds, freeDailySeconds, storageLimitGb, ...change }));
   };
   const toggleVideos = (videosOn: boolean) => {
     if (!videosOn && !window.confirm("Turn off uploads and new videos for everyone, also people who paid for Pro? Videos already running continue. Paid days keep counting down, and nobody can buy Pro until you turn it on again.")) return;
@@ -157,7 +170,35 @@ const Controls = () => {
           <Panel title="Developer API" note="For Pro accounts. What they send counts for their daily limit too.">
             <div className="grid gap-x-10 gap-y-5 lg:grid-cols-2">
               <Switch label="API" note="When off, keys keep existing but can't send new videos" on={data.apiOn} disabled={busy} onChange={(apiOn) => saveSwitches({ apiOn })} />
-              <ApiLimitForm key={data.apiDailySeconds} seconds={data.apiDailySeconds} busy={busy} onSave={(apiDailySeconds) => saveSwitches({ apiDailySeconds })} />
+              <NumberForm key={data.apiDailySeconds} label="Seconds of API video a day, per account" value={data.apiDailySeconds} max={86_400} seconds save="Save API limit" busy={busy} onSave={(apiDailySeconds) => saveSwitches({ apiDailySeconds })} />
+            </div>
+          </Panel>
+          <Panel title="Limits for everyone together" note="So free videos can't use up the server or the storage.">
+            <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
+              <NumberForm
+                key={`free ${data.freeDailySeconds}`}
+                label="Seconds of video a day, guests and free accounts"
+                value={data.freeDailySeconds}
+                max={604_800}
+                seconds
+                note="0 turns free videos off. Pro is never affected."
+                save="Save free total"
+                busy={busy}
+                onSave={(freeDailySeconds) => saveSwitches({ freeDailySeconds })}
+              />
+              <NumberForm
+                key={`storage ${data.storageLimitGb}`}
+                label="GB of videos to keep"
+                value={data.storageLimitGb}
+                max={10_000}
+                note="Above it the oldest files are removed: originals first, then results of guests, free accounts and Pro. Never within 24 hours. 0 keeps everything."
+                save="Save storage limit"
+                busy={busy}
+                onSave={(storageLimitGb) => {
+                  if (storageLimitGb > 0 && (data.storageLimitGb === 0 || storageLimitGb < data.storageLimitGb) && !window.confirm(`Keep at most ${storageLimitGb} GB? Older video files above it are removed for good within some minutes.`)) return;
+                  saveSwitches({ storageLimitGb });
+                }}
+              />
             </div>
           </Panel>
           <div className="grid gap-6 xl:grid-cols-3">
