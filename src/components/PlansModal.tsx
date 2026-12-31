@@ -100,9 +100,15 @@ const PlansModal = ({ reason, onClose, onRegister, onUpgrade }: PlansModalProps)
           </div>
         )}
         {usage?.plan === "pro" && usage.proUntil && (
-          <p className="text-xs text-ink-faint">Your Pro time ends on {new Date(usage.proUntil).toLocaleDateString()}.</p>
+          <p className="text-xs text-ink-faint">{usage.billingEnabled ? "Your Pro time ends on" : "You keep Pro until"} {new Date(usage.proUntil).toLocaleDateString()}.</p>
         )}
-        <p className="text-xs text-ink-faint">Pay with GCash or Maya. Pro doesn't renew by itself, so you're never charged again automatically.</p>
+        {usage && (
+          <p className="text-xs text-ink-faint">
+            {usage.billingEnabled
+              ? "Pay with GCash or Maya. Pro doesn't renew by itself, so you're never charged again automatically."
+              : "Pro payments are paused right now."}
+          </p>
+        )}
       </div>
     </Modal>
   );
