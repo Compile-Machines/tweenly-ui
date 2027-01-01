@@ -73,13 +73,4 @@ export const EXAMPLES: Example[] = [
     fps: 25,
     credit: { title: "Aerial drone chase of a train", by: "Flykit production", url: `${COMMONS}Aerial_drone_chase_of_a_train.webm`, ...CC_BY_3 },
   },
-  {
-    id: "old",
-    group: "Old videos",
-    title: "New life for old film",
-    text: "Old film jumps from picture to picture. Denoise takes out the grain first, so the motion is found better.",
-    options: { factor: 4, mode: "flow", preprocess: ["denoise"] },
-    fps: 18,
-    credit: { title: "Arrival of a Train at La Ciotat", by: "the Lumière brothers, 1895", url: `${COMMONS}Arrival_of_a_Train_at_La_Ciotat_(The_Lumi%C3%A8re_Brothers,_1895).webm`, license: "public domain" },
-  },
 ];
