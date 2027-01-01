@@ -1,10 +1,7 @@
 import axios from "axios";
+import { POWER_URL } from "./env.config";
 
-/**
- * The power switch (tweenly-infra): our server sleeps when nobody uses it, and this small service, which is
- * always on, can wake it. Without VITE_POWER_URL there is no power switch and nothing of this is shown.
- */
-export const POWER_URL = ((import.meta.env.VITE_POWER_URL as string | undefined) ?? "").replace(/\/+$/, "");
+export { POWER_URL };
 
 export type PowerState = "ready" | "waking" | "stopping" | "asleep" | "closed" | "limit";
 
