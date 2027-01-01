@@ -59,6 +59,13 @@ const Landing = () => (
       <Marquee reverse />
       <Steps />
 
+      <footer className="px-5 pb-10 pt-6 text-sm text-ink-dim sm:px-10">
+        <div className="mx-auto max-w-6xl">
+          <a href="/privacy" className="underline underline-offset-4 hover:text-ink">
+            Privacy policy
+          </a>
+        </div>
+      </footer>
     </main>
   </div>
 );

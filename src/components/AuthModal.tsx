@@ -111,7 +111,17 @@ const AuthModal = ({ mode, onModeChange, onClose, onDone }: AuthModalProps) => {
             {signUp ? "Log in" : "Sign up"}
           </button>
         </p>
-        <p className="text-center text-xs text-ink-faint">You can keep using Tweenly without an account.</p>
+        <p className="text-center text-xs text-ink-faint">
+          You can keep using Tweenly without an account.
+          {signUp && (
+            <>
+              {" "}
+              <a href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+                Privacy policy
+              </a>
+            </>
+          )}
+        </p>
       </form>
     </Modal>
   );

@@ -8,6 +8,7 @@ import Studio from "./pages/Studio";
 /** Loaded only on /admin, so visitors never download it. */
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 const Developers = lazy(() => import("./pages/Developers"));
+const Privacy = lazy(() => import("./pages/Privacy"));
 
 /** The landing page (/docs) is a separate HTML entry, so it needs a real page load. nginx does this itself in production. */
 const ToLanding = () => {
@@ -44,6 +45,14 @@ const App = () => (
         element={
           <Suspense fallback={null}>
             <Developers />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/privacy"
+        element={
+          <Suspense fallback={null}>
+            <Privacy />
           </Suspense>
         }
       />

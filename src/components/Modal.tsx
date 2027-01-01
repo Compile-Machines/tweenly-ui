@@ -7,9 +7,11 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   wide?: boolean;
+  /** "full" uses nearly the whole window, for videos. */
+  size?: "full";
 }
 
-const Modal = ({ title, onClose, children, wide }: ModalProps) => {
+const Modal = ({ title, onClose, children, wide, size }: ModalProps) => {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -24,11 +26,11 @@ const Modal = ({ title, onClose, children, wide }: ModalProps) => {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`flex max-h-[90vh] w-full flex-col rounded-xl border border-line bg-canvas shadow-2xl ${wide ? "max-w-2xl" : "max-w-sm"}`}
+        className={`flex max-h-[90vh] w-full flex-col rounded-xl border border-line bg-canvas shadow-2xl ${size === "full" ? "max-w-6xl" : wide ? "max-w-2xl" : "max-w-sm"}`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-          <h2 className="text-base font-semibold">{title}</h2>
+        <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
+          <h2 className="min-w-0 truncate text-base font-semibold">{title}</h2>
           <button onClick={onClose} className="rounded-lg p-1.5 text-ink-dim hover:bg-panel-2 hover:text-ink" aria-label="Close">
             <X className="size-4.5" strokeWidth={1.75} />
           </button>
