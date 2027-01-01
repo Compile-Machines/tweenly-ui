@@ -2,8 +2,10 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Logo from "../components/Logo";
-import { API_BASE_URL } from "../lib/env.config";
-import { POWER_URL } from "../lib/power";
+import { formatSeconds } from "../interface/Usage";
+import { API_BASE_URL, POWER_URL } from "../lib/env.config";
+import { formatHours, useSite } from "../lib/site";
+import type { ServerRules, Site } from "../lib/site";
 import { cn } from "../lib/utils";
 
 const ENGINE_REPO = "https://github.com/Compile-Machines/tweenly-engine";
@@ -19,11 +21,11 @@ const PYTHON = `import tweenly
 tweenly.interpolate("input.mp4", "output.mp4", factor=4)`;
 
 /** The same program for both. The local engine needs no key, so those lines are left out. */
-const SAMPLES: Record<Language, (base: string, cloud: boolean) => string> = {
-  curl: (base, cloud) => {
+const SAMPLES: Record<Language, (base: string, cloud: boolean, factor: number) => string> = {
+  curl: (base, cloud, factor) => {
     const auth = cloud ? ` \\\n  -H "Authorization: Bearer $TWEENLY_API_KEY"` : "";
     return `# 1. Send a video. The answer has its id.
-curl "${base}/v1/videos?factor=4"${auth} \\
+curl "${base}/v1/videos?factor=${factor}"${auth} \\
   -F "file=@input.mp4"
 
 # 2. Ask until "status" is "completed"
@@ -33,7 +35,7 @@ curl "${base}/v1/videos/ID"${auth}
 curl "${base}/v1/videos/ID/content"${auth} \\
   -L -o output.mp4`;
   },
-  javascript: (base, cloud) => `// Node.js 20 or newer
+  javascript: (base, cloud, factor) => `// Node.js 20 or newer
 import { openAsBlob } from "node:fs";
 import { writeFile } from "node:fs/promises";
 
@@ -47,7 +49,7 @@ async function call(path, options = {}) {
 
 const form = new FormData();
 form.append("file", await openAsBlob("input.mp4"), "input.mp4");
-let video = await (await call("/videos?factor=4", { method: "POST", body: form })).json();
+let video = await (await call("/videos?factor=${factor}", { method: "POST", body: form })).json();
 
 while (video.status === "queued" || video.status === "processing") {
   await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -57,7 +59,7 @@ if (video.status !== "completed") throw new Error(video.error);
 
 const result = await call(\`/videos/\${video.id}/content\`);
 await writeFile("output.mp4", result.body);`,
-  python: (base, cloud) => `# pip install requests
+  python: (base, cloud, factor) => `# pip install requests
 ${cloud ? "import os\n" : ""}import time
 import requests
 
@@ -71,7 +73,7 @@ def call(method, path, **options):
     return res
 
 with open("input.mp4", "rb") as file:
-    video = call("POST", "/videos", params={"factor": 4}, files={"file": file}).json()
+    video = call("POST", "/videos", params={"factor": ${factor}}, files={"file": file}).json()
 
 while video["status"] in ("queued", "processing"):
     time.sleep(3)
@@ -107,8 +109,8 @@ const ROUTES: [string, string, string][] = [
   ["GET", "/v1/usage", "What you have left today. Cloud only"],
 ];
 
-const OPTIONS: [string, string, string][] = [
-  ["factor", "2 to 8", "How many times the frames. 4 turns 30 fps into 120 fps. Default 2"],
+const options = (maxFactor: number): [string, string, string][] => [
+  ["factor", maxFactor > 2 ? `2 to ${maxFactor}` : "2", "How many times the frames. 4 turns 30 fps into 120 fps. Default 2"],
   ["mode", "flow or blend", "flow follows the motion. blend is a fast cross-fade. Default flow"],
   ["preprocess", "denoise, deband, sharpen", "Clean-up before the new frames are made, separated by commas"],
 ];
@@ -184,11 +186,70 @@ const Rows = ({ rows }: { rows: { term: string; extra?: string; text: string }[]
   </dl>
 );
 
+/** The plan, the price and the limits, as they are set on /admin. Without numbers while they aren't known. */
+const CloudPlan = ({ site }: { site: Site | null }) => {
+  const pro = site?.plans.pro;
+  return (
+    <>
+      {site && !site.api.on && (
+        <p className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-ink">{site.message ?? "The API is paused right now. Please try again later."}</p>
+      )}
+      <p>
+        The API is part of Pro{site?.billingOn ? ` (${site.proPriceLabel})` : ""}.{" "}
+        {site && !site.billingOn && "Pro can't be bought right now. Accounts that already have it: "}
+        <a href="/interpolate?settings=api" className="text-ink underline underline-offset-2">
+          {site && !site.billingOn ? "create a key in Settings" : "Create a key in Settings"}
+        </a>{" "}
+        and keep it on your server. Anyone who has it can use up your video time, so never put it in a web page or an app.
+      </p>
+      {site?.api.on && pro && (
+        <p>
+          You can send {formatSeconds(site.api.dailySeconds)} of video a day, in clips of up to {formatSeconds(Math.min(pro.maxClipSeconds, site.api.dailySeconds))}, with up to {pro.maxFactor} times
+          the frames and {pro.maxActive === 1 ? "one video at a time" : `${pro.maxActive} videos at once`}.
+        </p>
+      )}
+      <p>Videos and results are removed after 24 hours. Download what you want to keep.</p>
+    </>
+  );
+};
+
+/** When our server answers, which follows the mode and the hours on /admin > Server. */
+const CloudServer = ({ rules }: { rules: ServerRules | null }) => {
+  if (!POWER_URL) return null;
+  const hours = rules && rules.hoursPerDay < 24 ? formatHours(rules.hoursPerDay) : null;
+  if (rules && (rules.mode === "off" || rules.hoursPerDay === 0)) {
+    return <p className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-ink">Our server is closed right now, so requests get no answer.</p>;
+  }
+  if (rules?.mode === "on") {
+    return hours ? (
+      <>
+        <p>
+          Our server is on for at most {hours} a day. When they are used up, requests get no answer. The state is then limit, and opensAt says when it starts again.
+        </p>
+        <Code label="the status command">{`curl ${POWER_URL}/status`}</Code>
+      </>
+    ) : null;
+  }
+  return (
+    <>
+      <p>
+        Our server sleeps when nobody uses it, and requests then get no answer. Wake it first, and ask again every few seconds until the state is ready. That takes one to two minutes.
+        {hours && ` It can be awake for ${hours} a day.`}
+        {(!rules || hours) && " With limit, today's hours are used up, and opensAt says when it can start again."}
+      </p>
+      <Code label="the wake command">{`curl -X POST ${POWER_URL}/wake`}</Code>
+    </>
+  );
+};
+
 /** /developers: how to use Tweenly from a program, in the cloud or on your own computer. */
 const Developers = () => {
   const [where, setWhere] = useState<Where>("local");
   const [language, setLanguage] = useState<Language>("curl");
+  const { site, rules } = useSite();
   const cloud = where === "cloud";
+  const maxFactor = cloud ? (site?.plans.pro.maxFactor ?? 8) : 8; // the engine itself goes up to 8
+  const factor = Math.min(4, maxFactor);
   const base = cloud ? API_BASE_URL || window.location.origin : LOCAL;
   useEffect(() => {
     document.title = "Tweenly for developers";
@@ -226,20 +287,8 @@ const Developers = () => {
           <Tabs label="Where it runs" value={where} onChange={setWhere} options={[["local", "Your own computer"], ["cloud", "Tweenly cloud"]]} />
           {cloud ? (
             <div className="space-y-3 text-sm text-ink-dim">
-              <p>
-                The API is part of Pro. <a href="/interpolate?settings=api" className="text-ink underline underline-offset-2">Create a key in Settings</a> and
-                keep it on your server. Anyone who has it can use up your video time, so never put it in a web page or an app.
-              </p>
-              <p>Videos and results are removed after 24 hours. Download what you want to keep.</p>
-              {POWER_URL && (
-                <>
-                  <p>
-                    Our server sleeps when nobody uses it, and requests then get no answer. Wake it first, and ask again every few seconds until the state is ready. That takes one to two
-                    minutes. With limit, today&apos;s hours are used up, and opensAt says when it can start again.
-                  </p>
-                  <Code label="the wake command">{`curl -X POST ${POWER_URL}/wake`}</Code>
-                </>
-              )}
+              <CloudPlan site={site} />
+              <CloudServer rules={rules} />
             </div>
           ) : (
             <div className="space-y-3 text-sm text-ink-dim">
@@ -262,7 +311,7 @@ const Developers = () => {
 
         <Section title="Your first request">
           <Tabs label="Language" value={language} onChange={setLanguage} options={[["curl", "curl"], ["javascript", "JavaScript"], ["python", "Python"]]} />
-          <Code label="the example">{SAMPLES[language](base, cloud)}</Code>
+          <Code label="the example">{SAMPLES[language](base, cloud, factor)}</Code>
         </Section>
 
         <Section title="Requests">
@@ -270,8 +319,8 @@ const Developers = () => {
         </Section>
 
         <Section title="Options for a new video">
-          <p className="text-sm text-ink-dim">Put them in the address, like ?factor=4&amp;mode=flow.</p>
-          <Rows rows={OPTIONS.map(([term, extra, text]) => ({ term, extra, text }))} />
+          <p className="text-sm text-ink-dim">Put them in the address, like ?factor={factor}&amp;mode=flow.</p>
+          <Rows rows={options(maxFactor).map(([term, extra, text]) => ({ term, extra, text }))} />
         </Section>
 
         <Section title="What you get back">

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { AWAKE, getPower, POWER_URL, UNREACHABLE, wakeServer } from "../lib/power";
 import type { PowerStatus } from "../lib/power";
+import { formatHours, readPowerSite } from "../lib/site";
 import Logo from "./Logo";
 
 const WAKING_MS = 4_000;
@@ -10,13 +11,14 @@ const RECHECK_MS = 10_000;
 
 const time = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: "long", hour: "numeric", minute: "2-digit" });
 
-const text = (status: PowerStatus, waking: boolean): [title: string, message: string] => {
+const text = (status: PowerStatus, waking: boolean, hours: number | null): [title: string, message: string] => {
   if (status.state === "closed") return ["Tweenly is closed right now", "New videos and your history are back when we open again."];
+  const limited = hours !== null && hours > 0 && hours < 24;
   if (status.state === "limit") {
-    return ["That's all for today", `The server has used its hours for today. It can start again ${status.opensAt ? `on ${time(status.opensAt)}` : "tomorrow"}.`];
+    return ["That's all for today", `The server has used its ${limited ? formatHours(hours) : "hours"} for today. It can start again ${status.opensAt ? `on ${time(status.opensAt)}` : "tomorrow"}.`];
   }
   if (waking) return ["Waking the server", "This takes one to two minutes. The page opens by itself."];
-  return ["The server is asleep", "It sleeps when nobody uses it. Wake it to make videos and see your history."];
+  return ["The server is asleep", `It sleeps when nobody uses it. Wake it to make videos and see your history.${limited ? ` It can be awake for ${formatHours(hours)} a day.` : ""}`];
 };
 
 /**
@@ -29,6 +31,7 @@ const Gate = ({ children }: { children: ReactNode }) => {
   const [wanted, setWanted] = useState(false);
   const [failed, setFailed] = useState(false);
   const [opened, setOpened] = useState(false);
+  const [hours, setHours] = useState<number | null>(null);
   const lastCheck = useRef(0);
   const asleepBefore = useRef(false);
 
@@ -60,6 +63,11 @@ const Gate = ({ children }: { children: ReactNode }) => {
     asleepBefore.current = false;
   }, [status, ready]);
 
+  const away = status !== null && !ready;
+  useEffect(() => {
+    if (away) void readPowerSite().then((rules) => setHours(rules?.hoursPerDay ?? null));
+  }, [away]);
+
   // Until it is ready, keep asking. A server that is just falling asleep can only be woken when it is down
   useEffect(() => {
     if (!status || ready) return;
@@ -82,7 +90,7 @@ const Gate = ({ children }: { children: ReactNode }) => {
     return () => window.removeEventListener(UNREACHABLE, look);
   }, [ready, ask]);
 
-  const [title, message] = status ? text(status, waking) : ["", ""];
+  const [title, message] = status ? text(status, waking, hours) : ["", ""];
   return (
     <>
       {opened && (

@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 import Logo from "../components/Logo";
+import { useSite } from "../lib/site";
 
 const CONTACT = "jianofreomagtangob@gmail.com";
-const UPDATED = "January 1, 2027";
+const UPDATED = "January 2, 2027";
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="space-y-3 text-base leading-relaxed text-ink-dim">
@@ -30,6 +31,7 @@ const Mail = () => (
 
 /** /privacy. Every sentence describes what the code does: change this page together with it. */
 const Privacy = () => {
+  const { site } = useSite();
   useEffect(() => {
     document.title = "Privacy policy - Tweenly";
   }, []);
@@ -83,7 +85,12 @@ const Privacy = () => {
         <Section title="How long it is kept">
           <List
             items={[
-              ["Videos", "until you delete them. When the storage is almost full, the oldest files are removed earlier"],
+              [
+                "Videos",
+                site && !site.removesOldFiles
+                  ? "until you delete them. There is no storage limit right now. If there is one later, the oldest files can be removed earlier"
+                  : "until you delete them. When the storage is almost full, the oldest files are removed earlier",
+              ],
               ["Videos sent through the API", "about 24 hours"],
               ["Accounts and payments", "until you ask to have them deleted, unless the law requires keeping them longer"],
             ]}
