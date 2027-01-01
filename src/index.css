@@ -69,6 +69,13 @@ body {
 
 #root { position: relative; z-index: 1; }
 
+/* The card to start with, on the home screen */
+.start-card {
+  background:
+    radial-gradient(circle at 1px 1px, var(--color-line-strong) 1px, transparent 1.5px) 0 0 / 14px 14px,
+    linear-gradient(160deg, var(--color-panel-2), color-mix(in srgb, var(--color-flow) 28%, var(--color-canvas)));
+}
+
 .progress-active { animation: breathe 1.6s ease-in-out infinite; }
 @keyframes breathe {
   50% { opacity: 0.6; }
