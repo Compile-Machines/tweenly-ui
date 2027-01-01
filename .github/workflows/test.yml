@@ -18,14 +18,17 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions: { contents: write }
+    outputs: { version: "${{ steps.next.outputs.version }}" }
     concurrency: { group: release, cancel-in-progress: false } # one at a time, so two never get the same number
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 } # all tags and commits
-      - env: { GH_TOKEN: "${{ github.token }}" }
+      - id: next
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           # The number after the last release: v1.0.4 becomes v1.0.5. For a bigger step, put [minor] or [major] in a commit message
-          if [ -n "$(git tag --points-at HEAD 'v*')" ]; then echo "::notice::This commit already has a release"; exit 0; fi
+          have=$(git tag --points-at HEAD 'v*' | tail -n 1)
+          if [ -n "$have" ]; then echo "::notice::This commit already has a release"; echo "version=${have#v}" >> "$GITHUB_OUTPUT"; exit 0; fi
           last=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
           commits=$(git log --format=%B ${last:+"$last.."}HEAD)
           IFS=. read -r major minor patch <<< "${last#v}"
@@ -35,3 +38,28 @@ jobs:
           else version=$major.$minor.$((patch + 1)); fi
           git log --no-merges --format='- %s (%h)' ${last:+"$last.."}HEAD > "$RUNNER_TEMP/notes.md"
           gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file "$RUNNER_TEMP/notes.md"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  # Puts the website online at Cloudflare Pages. Only when the variable DEPLOY is true (tweenly-infra, docs/GO_LIVE.md)
+  deploy:
+    needs: release
+    if: needs.release.outputs.version != '' && vars.DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: { group: deploy, cancel-in-progress: false } # never stopped halfway
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+        env: # public addresses, they end up in the website
+          VITE_API_BASE_URL: https://api.tweenly.jianofreo.com
+          VITE_POWER_URL: ${{ vars.POWER_URL }}
+      - name: Put it online
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }} # can only change Cloudflare Pages
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: npx --yes wrangler@4.177.0 pages deploy dist --project-name tweenly --branch main --commit-message "v$VERSION"
