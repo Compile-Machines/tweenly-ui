@@ -26,7 +26,7 @@ const Modal = ({ title, onClose, children, wide, size }: ModalProps) => {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`flex max-h-[90vh] w-full flex-col rounded-xl border border-line bg-canvas shadow-2xl ${size === "full" ? "max-w-6xl" : wide ? "max-w-2xl" : "max-w-sm"}`}
+        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border border-line bg-canvas shadow-2xl ${size === "full" ? "max-w-6xl" : wide ? "max-w-2xl" : "max-w-sm"}`}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">

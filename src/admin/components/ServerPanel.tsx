@@ -164,7 +164,7 @@ const ServerPanel = () => {
           <fieldset disabled={busy} className="space-y-2">
             <legend className="mb-2 text-sm font-medium">Mode</legend>
             {MODES.map(([mode, label, note]) => (
-              <label key={mode} className={cn("flex cursor-pointer gap-3 border px-3 py-2.5 text-sm", info.mode === mode ? "border-flow" : "border-line-strong hover:bg-panel-2")}>
+              <label key={mode} className={cn("flex cursor-pointer gap-3 rounded-lg border px-3 py-2.5 text-sm", info.mode === mode ? "border-flow" : "border-line-strong hover:bg-panel-2")}>
                 <input type="radio" name="power-mode" className="mt-0.5 accent-flow" checked={info.mode === mode} onChange={() => setMode(mode)} />
                 <span>
                   <span className="block font-medium">{label}</span>

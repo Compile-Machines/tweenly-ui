@@ -22,7 +22,7 @@ const ExampleClip = ({ example, large }: { example: Example; large?: boolean }) 
     return () => watcher.disconnect();
   }, []);
 
-  const label = cn("absolute bg-black/70 px-2 py-1 text-white", large ? "bottom-3 text-sm" : "bottom-3 text-xs");
+  const label = cn("absolute z-10 rounded-full bg-black/70 px-2.5 py-1 text-white", large ? "bottom-3 text-sm" : "bottom-14 text-xs");
   return (
     <>
       <video
@@ -38,8 +38,8 @@ const ExampleClip = ({ example, large }: { example: Example; large?: boolean }) 
         aria-label={`${example.title}: the original on the left, the result on the right`}
       />
       <span aria-hidden className="absolute inset-y-0 left-1/2 w-px bg-white/70" />
-      <span className={cn(label, "left-3")}>{large ? `Before, ${example.fps} fps` : "Before"}</span>
-      <span className={cn(label, "right-3")}>{large ? `After, ${example.fps * example.options.factor} fps` : "After"}</span>
+      <span className={cn(label, large ? "left-3" : "left-5")}>{large ? `Before, ${example.fps} fps` : "Before"}</span>
+      <span className={cn(label, large ? "right-3" : "right-5")}>{large ? `After, ${example.fps * example.options.factor} fps` : "After"}</span>
     </>
   );
 };

@@ -27,9 +27,9 @@ const NewKey = ({ value, onDone }: { value: string; onDone: () => void }) => {
       () => undefined, // blocked by the browser: it can still be selected by hand
     );
   return (
-    <div className="space-y-3 border border-flow p-4" role="status">
+    <div className="space-y-3 rounded-lg border border-flow p-4" role="status">
       <p className="text-sm font-medium">Copy your key now. You won't see it again.</p>
-      <code className="block select-all break-all bg-panel-2 px-3 py-2 font-mono text-xs">{value}</code>
+      <code className="block select-all break-all rounded-lg bg-panel-2 px-3 py-2 font-mono text-xs">{value}</code>
       <div className="flex gap-2">
         <button className={`${primary} flex items-center gap-2`} onClick={() => void copy()}>
           {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
@@ -108,14 +108,14 @@ const ApiKeys = ({ onLogin, onPlans }: { onLogin: () => void; onPlans: () => voi
         </button>
       ) : (
         <>
-          {usage && !usage.api.on && <p className="border border-warn/40 bg-warn/10 px-3 py-2 text-sm">The API is paused right now.</p>}
+          {usage && !usage.api.on && <p className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">The API is paused right now.</p>}
           {usage && pro && (
             <p className="text-sm text-ink-dim">
               {formatSeconds(usage.api.remainingSeconds)} of {formatSeconds(usage.api.dailySeconds)} of API video left today. It also counts for your daily allowance.
             </p>
           )}
           {usage && !pro && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border border-line p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-4">
               <p className="text-sm text-ink-dim">The API is part of Pro. Running the engine on your own computer is free.</p>
               <button className={secondary} onClick={onPlans}>
                 See plans
@@ -125,13 +125,13 @@ const ApiKeys = ({ onLogin, onPlans }: { onLogin: () => void; onPlans: () => voi
 
           {created && <NewKey value={created} onDone={() => setCreated(null)} />}
           {failed && (
-            <p role="alert" className="border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
+            <p role="alert" className="rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
               {failed}
             </p>
           )}
 
           {keys && keys.length > 0 && (
-            <ul className="divide-y divide-line border border-line">
+            <ul className="divide-y divide-line rounded-lg border border-line">
               {keys.map((key) => (
                 <li key={key.id} className="flex items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0">

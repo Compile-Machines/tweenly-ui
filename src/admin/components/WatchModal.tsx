@@ -15,7 +15,7 @@ const Single = ({ src, label }: { src: string; label: string }) => {
   return (
     <div className="relative">
       <video src={src} controls playsInline className="max-h-[70vh] w-full bg-black object-contain" onError={() => setFailed(true)} />
-      <span className="absolute left-2 top-2 bg-black/75 px-2 py-1 text-xs font-semibold text-white">{label}</span>
+      <span className="absolute left-2 top-2 rounded-lg bg-black/75 px-2 py-1 text-xs font-semibold text-white">{label}</span>
     </div>
   );
 };

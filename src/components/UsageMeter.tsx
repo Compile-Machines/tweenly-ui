@@ -23,7 +23,7 @@ const UsageMeter = ({ onPlans }: { onPlans: () => void }) => {
         </span>
       </div>
       <div
-        className="mt-2 h-1 bg-line"
+        className="mt-2 h-1 overflow-hidden rounded-full bg-line"
         role="progressbar"
         aria-label="Video used today"
         aria-valuemin={0}

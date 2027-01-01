@@ -9,13 +9,13 @@ export const field =
   "w-full rounded-lg border border-line-strong bg-canvas px-3 py-2.5 text-sm outline-none placeholder:text-ink-faint focus:border-flow";
 
 export const ErrorNote = ({ children }: { children: ReactNode }) => (
-  <p role="alert" className="border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
+  <p role="alert" className="rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
     {children}
   </p>
 );
 
 export const Panel = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => (
-  <section className="min-w-0 border border-line bg-panel">
+  <section className="min-w-0 rounded-lg border border-line bg-panel">
     <div className="border-b border-line px-4 py-3 sm:px-5">
       <h2 className="text-sm font-semibold">{title}</h2>
       {note && <p className="mt-0.5 text-xs text-ink-dim">{note}</p>}
@@ -40,7 +40,7 @@ export const PageHeader = ({ title, loading, onReload, children }: { title: stri
 
 /** A table that scrolls sideways on a phone instead of squeezing. */
 export const Table = ({ head, children }: { head: string[]; children: ReactNode }) => (
-  <div className="overflow-x-auto border border-line bg-panel">
+  <div className="overflow-x-auto rounded-lg border border-line bg-panel">
     <table className="w-full min-w-2xl text-left text-sm">
       <thead className="border-b border-line text-xs text-ink-dim">
         <tr>
@@ -56,7 +56,7 @@ export const Table = ({ head, children }: { head: string[]; children: ReactNode 
   </div>
 );
 
-export const danger = cn(button, "border border-bad/40 text-bad hover:bg-bad/10");
+export const danger = cn(button, "rounded-lg border border-bad/40 text-bad hover:bg-bad/10");
 /** The same buttons, small enough for a table row. */
 export const small = "whitespace-nowrap px-3 py-1.5 text-xs";
 
@@ -69,13 +69,13 @@ export const Switch = ({ label, note, on, disabled, onChange }: { label: string;
     </span>
     <span className="flex shrink-0 items-center gap-2">
       <span className={cn("text-xs font-medium", on ? "text-ok" : "text-warn")}>{on ? "On" : "Off"}</span>
-      <span aria-hidden className={cn("flex h-6 w-11 items-center border p-0.5", on ? "justify-end border-ok/60 bg-ok/15" : "justify-start border-line-strong bg-canvas")}>
-        <span className={cn("size-4.5", on ? "bg-ok" : "bg-ink-dim")} />
+      <span aria-hidden className={cn("flex h-6 w-11 items-center rounded-full border p-0.5", on ? "justify-end border-ok/60 bg-ok/15" : "justify-start border-line-strong bg-canvas")}>
+        <span className={cn("size-4.5 rounded-full", on ? "bg-ok" : "bg-ink-dim")} />
       </span>
     </span>
   </button>
 );
 
 export const Tag = ({ children }: { children: ReactNode }) => (
-  <span className="ml-2 inline-block border border-bad/40 px-1.5 text-xs font-medium text-bad">{children}</span>
+  <span className="ml-2 inline-block rounded-lg border border-bad/40 px-1.5 text-xs font-medium text-bad">{children}</span>
 );

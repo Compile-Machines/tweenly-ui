@@ -30,7 +30,7 @@ const AdminLogin = ({ onLogin }: { onLogin: () => void }) => {
   return (
     <main className="grid min-h-full place-items-center p-4">
       <div className="w-full max-w-sm space-y-6">
-        <form onSubmit={(event) => void submit(event)} className="space-y-4 border border-line bg-panel p-6">
+        <form onSubmit={(event) => void submit(event)} className="space-y-4 rounded-lg border border-line bg-panel p-6">
           <h1 className="flex items-center gap-2.5 text-lg font-semibold">
             <Logo className="h-5 w-auto shrink-0" />
             Tweenly admin

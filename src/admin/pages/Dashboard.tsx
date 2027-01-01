@@ -38,7 +38,7 @@ const Dashboard = ({ overview, onOpen }: { overview: ReturnType<typeof useAdminD
       {!data && !error && <p className="text-sm text-ink-dim">Loading…</p>}
       {data && today && (
         <>
-          <div className="grid grid-cols-2 gap-px border border-line bg-line xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line xl:grid-cols-4">
             <Tile
               label="Payments to check"
               value={formatNumber(data.pendingPayments)}

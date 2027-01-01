@@ -88,7 +88,7 @@ const UploadForm = ({ file, onFile, options, onOptions, onSubmit, onPlans }: Upl
       <PreprocessOptions value={options.preprocess} disabled={uploading || off} onChange={(preprocess) => onOptions({ ...options, preprocess })} />
       {uploading && <UploadProgress {...progress} />}
       {blocked && (
-        <p className="flex flex-wrap items-center justify-between gap-2 border border-warn/40 bg-warn/10 px-3 py-2 text-sm" role="alert">
+        <p className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm" role="alert">
           <span>{blocked}</span>
           <button type="button" onClick={() => onPlans(blocked)} className="text-ink underline underline-offset-2">
             See plans
