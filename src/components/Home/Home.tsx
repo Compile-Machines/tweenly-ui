@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Film, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Film, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { formatSeconds } from "../../interface/Usage";
@@ -169,29 +169,31 @@ const Home = ({ options, onOptions, onFile, onPlans, notice }: HomeProps) => {
             </button>
           </p>
         )}
-        <div className={cn("home-bar rounded-3xl border p-3", dragging ? "border-flow" : "border-white/10")}>
-          <button onClick={pick} disabled={off} className="block w-full truncate rounded-lg px-2 pb-3 pt-1.5 text-left text-base text-ink-dim hover:text-ink disabled:cursor-not-allowed disabled:opacity-60">
-            {dragging ? "Drop it to start" : "Add a video"}
-          </button>
-          <div className="flex items-center justify-between gap-3">
-            {/* The same as the text above, so the keyboard and screen readers skip it */}
-            <button onClick={pick} disabled={off} tabIndex={-1} aria-hidden className="rounded-full p-2 hover:bg-ink/10 disabled:cursor-not-allowed disabled:opacity-60">
-              <Plus className="size-5" strokeWidth={1.75} />
-            </button>
-            <div role="group" aria-label="Smoothness" className="flex shrink-0 rounded-full bg-ink/10 p-1">
-              {FACTORS.map((value) => (
-                <button
-                  key={value}
-                  aria-pressed={factor === value}
-                  onClick={() => (value > maxFactor ? onPlans(`Your plan goes up to ${maxFactor}×.`) : onOptions({ ...options, factor: value }))}
-                  aria-label={value > maxFactor ? `${value} times, not in your plan` : `${value} times`}
-                  className={cn("rounded-full px-3.5 py-1.5 text-sm tabular-nums", factor === value ? "bg-ink font-medium text-canvas" : value > maxFactor ? "text-ink-dim/70 hover:text-ink" : "text-ink-dim hover:text-ink")}
-                >
-                  {value}×
-                </button>
-              ))}
-            </div>
+        <div className={cn("home-bar mx-auto flex w-fit max-w-full items-center gap-3 rounded-full border p-2 sm:gap-4", dragging ? "border-flow" : "border-white/10")}>
+          <span aria-hidden className="hidden pl-4 text-sm text-ink-dim sm:block">
+            Smoothness
+          </span>
+          <div role="group" aria-label="Smoothness" className="flex shrink-0 rounded-full bg-ink/10 p-1">
+            {FACTORS.map((value) => (
+              <button
+                key={value}
+                aria-pressed={factor === value}
+                onClick={() => (value > maxFactor ? onPlans(`Your plan goes up to ${maxFactor}×.`) : onOptions({ ...options, factor: value }))}
+                aria-label={value > maxFactor ? `${value} times, not in your plan` : `${value} times`}
+                className={cn("rounded-full px-3.5 py-1.5 text-sm tabular-nums", factor === value ? "bg-ink font-medium text-canvas" : value > maxFactor ? "text-ink-dim/70 hover:text-ink" : "text-ink-dim hover:text-ink")}
+              >
+                {value}×
+              </button>
+            ))}
           </div>
+          <button
+            onClick={pick}
+            disabled={off}
+            className="flex shrink-0 items-center gap-2 rounded-full bg-flow px-5 py-2.5 text-sm font-medium text-canvas hover:bg-flow-strong disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Upload className="size-4" strokeWidth={2} aria-hidden />
+            {dragging ? "Drop it here" : "Upload video"}
+          </button>
         </div>
       </div>
 
