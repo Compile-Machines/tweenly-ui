@@ -30,7 +30,7 @@ const VideoTable = ({ videos, action }: { videos: AdminVideo[]; action: ReturnTy
         {videos.map((video) => (
           <tr key={video.id}>
             <td className="max-w-60 truncate px-4 py-3 font-medium" title={video.fileName ?? undefined}>
-              {video.viaApi && <span className="mr-2 border border-line-strong px-1.5 text-xs font-normal text-ink-dim">API</span>}
+              {video.viaApi && <span className="mr-2 rounded-lg border border-line-strong px-1.5 text-xs font-normal text-ink-dim">API</span>}
               {video.fileName ?? "-"}
             </td>
             <td className="max-w-56 truncate px-4 py-3 text-ink-dim" title={video.email ?? undefined}>

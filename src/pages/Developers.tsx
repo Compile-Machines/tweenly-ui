@@ -132,11 +132,11 @@ const Code = ({ children, label }: { children: string; label: string }) => {
   useEffect(() => setCopied(false), [children]);
   const copy = () => navigator.clipboard.writeText(children).then(() => setCopied(true), () => undefined);
   return (
-    <div className="relative border border-line bg-panel">
+    <div className="relative rounded-lg border border-line bg-panel">
       <button
         onClick={() => void copy()}
         aria-label={copied ? "Copied" : `Copy ${label}`}
-        className="absolute right-2 top-2 border border-line bg-canvas p-2 text-ink-dim hover:text-ink"
+        className="absolute right-2 top-2 rounded-lg border border-line bg-canvas p-2 text-ink-dim hover:text-ink"
       >
         {copied ? <Check className="size-4 text-ok" aria-hidden /> : <Copy className="size-4" aria-hidden />}
       </button>
@@ -148,13 +148,13 @@ const Code = ({ children, label }: { children: string; label: string }) => {
 };
 
 const Tabs = <T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (value: T) => void }) => (
-  <div role="group" aria-label={label} className="flex w-fit border border-line-strong">
+  <div role="group" aria-label={label} className="flex w-fit rounded-lg border p-0.5 border-line-strong">
     {options.map(([key, text]) => (
       <button
         key={key}
         aria-pressed={value === key}
         onClick={() => onChange(key)}
-        className={cn("px-3 py-2 text-sm", value === key ? "bg-ink font-medium text-canvas" : "text-ink-dim hover:text-ink")}
+        className={cn("rounded-md px-3 py-2 text-sm", value === key ? "bg-ink font-medium text-canvas" : "text-ink-dim hover:text-ink")}
       >
         {text}
       </button>

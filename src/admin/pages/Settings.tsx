@@ -255,7 +255,7 @@ const QrForm = ({ method, settings, reload }: FormProps & { method: ProRequest["
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp"
-          className="block w-full text-sm text-ink-dim file:mr-3 file:border file:border-line-strong file:bg-transparent file:px-3 file:py-2 file:text-ink"
+          className="block w-full text-sm text-ink-dim file:mr-3 file:rounded-lg file:border file:border-line-strong file:bg-transparent file:px-3 file:py-2 file:text-ink"
           onChange={(event) => {
             void pick(event.target.files?.[0]);
             event.target.value = "";

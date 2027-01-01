@@ -4,14 +4,14 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
 
-  /* Sharp, printed-matter corners everywhere */
-  --radius-xs: 0;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
-  --radius-3xl: 0;
+  /* Soft corners: small things a little, cards and dialogs a lot */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
 
   --color-canvas: #05060a;
   --color-panel: rgb(10 11 16 / 0.8);
@@ -28,6 +28,10 @@
   --color-ok: #7dff9b;
   --color-warn: #ffd166;
   --color-bad: #ff6b6b;
+
+  /* The soft light behind the home screen */
+  --color-glow: #3f5f9c;
+  --color-glow-2: #6a5698;
 }
 
 /* Light theme: same tokens, different values. Chosen in Settings (or follows the device). */
@@ -47,6 +51,9 @@
   --color-ok: #15803d;
   --color-warn: #a16207;
   --color-bad: #dc2626;
+
+  --color-glow: #a9bce6;
+  --color-glow-2: #cbbce8;
 }
 
 html,
@@ -71,9 +78,28 @@ body {
 
 /* The card to start with, on the home screen */
 .start-card {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--color-glow) 14%, transparent), color-mix(in srgb, var(--color-glow-2) 45%, transparent));
+}
+
+/* Fine dots that come up towards the bottom right corner */
+.start-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 1px 1px, var(--color-flow) 0.75px, transparent 1.25px) 0 0 / 8px 8px;
+  opacity: 0.5;
+  mask-image: radial-gradient(120% 90% at 100% 100%, black, transparent 75%);
+}
+
+.home-glow {
   background:
-    radial-gradient(circle at 1px 1px, var(--color-line-strong) 1px, transparent 1.5px) 0 0 / 14px 14px,
-    linear-gradient(160deg, var(--color-panel-2), color-mix(in srgb, var(--color-flow) 28%, var(--color-canvas)));
+    radial-gradient(45% 50% at 22% 32%, color-mix(in srgb, var(--color-glow) 60%, transparent), transparent),
+    radial-gradient(50% 55% at 55% 95%, color-mix(in srgb, var(--color-glow-2) 60%, transparent), transparent),
+    radial-gradient(40% 50% at 85% 35%, color-mix(in srgb, var(--color-glow-2) 35%, transparent), transparent);
+}
+
+.home-bar {
+  background: color-mix(in srgb, var(--color-glow-2) 32%, var(--color-panel));
 }
 
 .progress-active { animation: breathe 1.6s ease-in-out infinite; }

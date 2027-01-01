@@ -25,7 +25,7 @@ const UploadPage = ({ onUpload, onPlans }: UploadPageProps) => {
   );
 
   const notice = usage?.blocked && (
-    <p className="mb-4 break-words border border-warn/40 bg-warn/10 px-4 py-3 text-sm" role="status">
+    <p className="mb-4 break-words rounded-lg border border-warn/40 bg-warn/10 px-4 py-3 text-sm" role="status">
       {usage.blocked.message}
     </p>
   );

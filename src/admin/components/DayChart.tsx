@@ -70,7 +70,7 @@ const DayChart = ({ label, days, format, minTop }: DayChartProps) => {
           {shown && active != null && (
             <div
               role="status"
-              className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap border border-line-strong bg-canvas px-3 py-2 text-xs"
+              className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-line-strong bg-canvas px-3 py-2 text-xs"
               style={{ left: `clamp(48px, ${((active + 0.5) / days.length) * 100}%, calc(100% - 48px))` }}
             >
               <p className="text-ink-dim">{dayName(shown.date)}</p>

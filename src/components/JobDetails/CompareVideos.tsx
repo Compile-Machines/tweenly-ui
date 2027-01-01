@@ -86,7 +86,7 @@ const CompareVideos = ({ job, before, after }: CompareVideosProps) => {
   const video = "size-full max-h-[70vh] object-contain";
   const ratio = { aspectRatio: `${job.source.width || 16} / ${job.source.height || 9}` };
   const label = (text: string, fps: number) => (
-    <span className="absolute left-2 top-2 bg-black/75 px-2 py-1 text-xs text-white">
+    <span className="absolute left-2 top-2 rounded-lg bg-black/75 px-2 py-1 text-xs text-white">
       <span className="font-semibold">{text}</span> {formatFps(fps)} fps
     </span>
   );
@@ -157,7 +157,7 @@ const CompareVideos = ({ job, before, after }: CompareVideosProps) => {
               type="button"
               aria-pressed={speed === value}
               onClick={() => setSpeed(value)}
-              className={cn("px-2 py-1.5 text-xs tabular-nums", speed === value ? "bg-panel-2 font-medium text-ink" : "text-ink-dim hover:text-ink")}
+              className={cn("rounded-md px-2 py-1.5 text-xs tabular-nums", speed === value ? "bg-panel-2 font-medium text-ink" : "text-ink-dim hover:text-ink")}
             >
               {value}×
             </button>
