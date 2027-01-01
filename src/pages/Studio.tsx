@@ -316,7 +316,7 @@ const Studio = () => {
         >
           <Menu className="size-5" strokeWidth={1.75} />
         </button>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-14 sm:px-6 lg:py-8">
+        <main className={page === "upload" ? "flex flex-1 flex-col" : "mx-auto w-full max-w-4xl flex-1 px-4 py-14 sm:px-6 lg:py-8"}>
           {page === "upload" && <UploadPage onUpload={uploadJob} onPlans={openPlans} />}
           {page === "job" && (
             <JobDetailsPage
