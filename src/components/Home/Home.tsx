@@ -89,7 +89,7 @@ const Home = ({ options, onOptions, onFile, onPlans, notice }: HomeProps) => {
 
   const card = (index: number) =>
     cn(
-      "relative aspect-3/4 h-full shrink-0 snap-center overflow-hidden border text-left transition duration-300 motion-reduce:transition-none",
+      "relative aspect-3/4 h-full shrink-0 snap-center overflow-hidden rounded-[1.25rem] border text-left transition duration-300 motion-reduce:transition-none",
       index === active ? "border-line-strong" : "scale-90 border-line opacity-60 hover:opacity-100 focus-visible:opacity-100",
     );
   const arrow = "absolute top-1/2 z-10 hidden -translate-y-1/2 border border-line-strong bg-canvas p-2.5 text-ink-dim hover:text-ink disabled:hidden sm:block";
