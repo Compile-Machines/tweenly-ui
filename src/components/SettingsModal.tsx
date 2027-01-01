@@ -227,7 +227,12 @@ const About = () => (
         Turns any video into smooth, high-frame-rate motion. It creates the in-between frames with a hand-written
         optical-flow engine, so nothing is a black box.
       </p>
-      <p className="mt-2 text-xs text-ink-faint">Version 1.0.0</p>
+      <p className="mt-2 text-xs text-ink-faint">
+        Version 1.0.0 ·{" "}
+        <a href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          Privacy policy
+        </a>
+      </p>
     </div>
 
     <div className="rounded-lg border border-line p-4">
