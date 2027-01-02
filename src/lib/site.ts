@@ -34,6 +34,14 @@ const read = async <T,>(url: string): Promise<T | null> => {
 export const readPowerSite = () => (POWER_URL ? read<ServerRules & { site: Site | null }>(`${POWER_URL}/site`) : Promise.resolve(null));
 
 /**
+ * Wakes the server while somebody still reads the landing page. Nobody waits for it, and nothing shows when it fails:
+ * the app wakes it again. The power switch ignores it when the server is awake, off, or out of hours for today.
+ */
+export const wakeQuietly = () => {
+  if (POWER_URL && document.visibilityState === "visible") void fetch(`${POWER_URL}/wake`, { method: "POST", keepalive: true }).catch(() => undefined);
+};
+
+/**
  * The settings for the public pages. Both stay null until they are known, and when nothing answers: then a page must
  * not promise a number. The site itself knows them best, the power switch fills in while the server sleeps.
  */

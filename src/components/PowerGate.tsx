@@ -17,13 +17,13 @@ const text = (status: PowerStatus, waking: boolean, hours: number | null): [titl
   if (status.state === "limit") {
     return ["That's all for today", `The server has used its ${limited ? formatHours(hours) : "hours"} for today. It can start again ${status.opensAt ? `on ${time(status.opensAt)}` : "tomorrow"}.`];
   }
-  if (waking) return ["Waking the server", "This takes one to two minutes. The page opens by itself."];
+  if (waking) return ["Loading…", "This can take one to two minutes. The page opens by itself."];
   return ["The server is asleep", `It sleeps when nobody uses it. Wake it to make videos and see your history.${limited ? ` It can be awake for ${formatHours(hours)} a day.` : ""}`];
 };
 
 /**
- * Shows the app when the server is awake, and otherwise a way to wake it. When it falls asleep while the app is open,
- * the app stays loaded underneath, so a chosen file is still there afterwards.
+ * Shows the app when the server is awake. Opening the app wakes it. A tab that was already open gets a button instead,
+ * or the server would never stay asleep. The app stays loaded underneath, so a chosen file is still there afterwards.
  */
 const Gate = ({ children }: { children: ReactNode }) => {
   /** Null = not known yet. */
@@ -38,18 +38,34 @@ const Gate = ({ children }: { children: ReactNode }) => {
   const ask = useCallback(async (wake: boolean) => {
     lastCheck.current = Date.now();
     try {
-      setStatus(await (wake ? wakeServer() : getPower()));
+      const answer = await (wake ? wakeServer() : getPower());
+      setStatus(answer);
       setFailed(false);
+      return answer.state;
     } catch {
       setFailed(true);
       if (!wake) setStatus((before) => before ?? { state: "ready" }); // the switch is broken: the server may still work
+      return null;
     }
   }, []);
 
   const ready = status?.state === "ready";
   const waking = !ready && (status?.state === "waking" || (wanted && (status?.state === "asleep" || status?.state === "stopping")));
 
-  useEffect(() => void ask(false), [ask]);
+  const wake = useCallback(() => {
+    setWanted(true);
+    void ask(true);
+  }, [ask]);
+
+  useEffect(() => {
+    let gone = false;
+    void ask(false).then((state) => {
+      if (!gone && (state === "asleep" || state === "stopping") && document.visibilityState === "visible") wake();
+    });
+    return () => {
+      gone = true;
+    };
+  }, [ask, wake]);
 
   useEffect(() => {
     if (!status) return;
@@ -112,17 +128,13 @@ const Gate = ({ children }: { children: ReactNode }) => {
               </p>
             )}
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-              {(status.state === "asleep" || status.state === "stopping" || waking) && (
+              {!waking && (status.state === "asleep" || status.state === "stopping") && (
                 <button
                   type="button"
-                  disabled={waking}
-                  onClick={() => {
-                    setWanted(true);
-                    void ask(true);
-                  }}
-                  className="rounded-lg bg-flow px-5 py-2.5 text-sm font-medium text-canvas hover:bg-flow-strong disabled:opacity-60"
+                  onClick={wake}
+                  className="rounded-lg bg-flow px-5 py-2.5 text-sm font-medium text-canvas hover:bg-flow-strong"
                 >
-                  {waking ? "Waking up…" : "Wake it up"}
+                  Wake it up
                 </button>
               )}
               <a href="/docs" className="text-sm text-ink-dim underline underline-offset-4 hover:text-ink">
